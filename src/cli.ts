@@ -1,17 +1,22 @@
 #!/usr/bin/env node
 
+import { fileURLToPath } from "node:url";
 import { readFileSync, writeFileSync } from "node:fs";
-import { join, basename } from "node:path";
+import { join, basename, dirname, resolve } from "node:path";
 import { parse, stringify } from "yaml";
 import { spawnSync } from "node:child_process";
 import { exit } from "node:process";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, "..");   // adjust to wherever the project root is relative to this file
+const clava = join(root, "node_modules", ".bin", "clava");
 
 const configurationFile = process.argv[3];
 const configuration = parse(readFileSync(configurationFile, "utf-8"));
 
 const inputFile = join(configuration.files_root, configuration.parameters.src);
 
-spawnSync("npx", ["clava", "classic", "../dist/main.js", "-p", inputFile], {
+spawnSync("npx", [clava, "classic", join(root, "dist", "main.js"), "-p", inputFile], {
   stdio: "inherit"
 });
 
