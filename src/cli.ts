@@ -7,6 +7,8 @@ import { parse, stringify } from "yaml";
 import { spawnSync } from "node:child_process";
 import { exit } from "node:process";
 
+import { argumentList } from "./utils.js";
+
 
 // The argument list must contain one and only one Yaml file which configures
 // the behavior of the program. This file follows the format specified by
@@ -18,7 +20,6 @@ if (yamlFiles.length != 1) {
     exit(1);
 }
 const configuration = parse(readFileSync(yamlFiles[0], "utf-8"));
-
 
 // Clava does not provide an API that can be called. Instead, we have to run the
 // clava command with a JS file to be executed by Clava itself (main.ts). The
@@ -47,7 +48,7 @@ if (clavaResult.status !== 0) {
 
 console.log("Running Bambu...");
 
-const bambuPath = process.env.BAMBU_PATH;
+const bambuPath = process.env.BAMBU_PATH!;
 if (bambuPath === undefined) {
     console.error("please install Bambu and set the BAMBU_PATH environment variable");
     exit(1);
@@ -55,11 +56,7 @@ if (bambuPath === undefined) {
 
 const bambuResult = spawnSync(bambuPath, [
         basename(inputFile), // Clava has placed the file in the cwd
-        `--top-fname=${"icrc1"}`,
-        `--clock-period=${25}`,
-        `--clock-name=${"clk"}`,
-        "--disable-reg-init-value",
-        "-v4"
+        ...argumentList(configuration.parameters.bambu_arguments ?? [])
     ], {
     stdio: "inherit"
 });
