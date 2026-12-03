@@ -78,7 +78,7 @@ writeFileSync("out.core", stringify({
     name: "specs:c-to-verilog:output:1.0.0",
     filesets: {
       out: {
-          files: ["icrc1.v", "panda_libtech.v"]
+          files: [`${configuration.parameters.bambu_arguments["--top-fname"]}.v`, "panda_libtech.v"]
       }
     },
     targets: {
