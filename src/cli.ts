@@ -7,26 +7,41 @@ import { parse, stringify } from "yaml";
 import { spawnSync } from "node:child_process";
 import { exit } from "node:process";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, "..");   // adjust to wherever the project root is relative to this file
+
+// The argument list must contain one and only one Yaml file which configures
+// the behavior of the program. This file follows the format specified by
+// FuseSoC for generators.
+
+const yamlFiles = process.argv.filter(path => path.endsWith(".yml"));
+if (yamlFiles.length != 1) {
+    console.error("Please provide one Yaml file as argument");
+    exit(1);
+}
+const configuration = parse(readFileSync(yamlFiles[0], "utf-8"));
+
+// Clava does not provide an API that can be called. Instead, we have to run the
+// clava command with a JS file to be executed by Clava itself (main.ts). The
+// following lines find the paths to the required components.
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const clava = join(root, "node_modules", ".bin", "clava");
-
-const configurationFile = process.argv[3];
-const configuration = parse(readFileSync(configurationFile, "utf-8"));
-
+const injected = join(root, "dist", "main.js");
 const inputFile = join(configuration.files_root, configuration.parameters.src);
 
 console.log("Running Clava...");
-
-const clavaResult = spawnSync("npx", [clava, "classic", join(root, "dist", "main.js"), "-p", inputFile], {
+const clavaResult = spawnSync("npx", [clava, "classic", injected, "-p", inputFile], {
     stdio: "inherit"
 });
 
 if (clavaResult.error) throw clavaResult.error;
 if (clavaResult.status !== 0) {
-    console.warn("An error occured while running Clava");
+    console.error("An error occured while running Clava");
     exit(1);
 }
+
+
+// The environment variable BAMBU_PATH must be set and pointing to the Bambu
+// executable to use.
 
 console.log("Running Bambu...");
 
@@ -49,12 +64,16 @@ const bambuResult = spawnSync(bambuPath, [
 
 if (bambuResult.error) throw bambuResult.error;
 if (bambuResult.status !== 0) {
-    console.warn("An error occured while running Bambu");
+    console.error("An error occured while running Bambu");
     exit(1);
 }
 
-console.log("Writing core...");
 
+// Finally, we have to produce a core file which specifies which Bambu output
+// files to include in the final design. This Yaml file follows the standard
+// format for FuseSoC cores.
+
+console.log("Writing core...");
 writeFileSync("out.core", stringify({
     "CAPI=2": null,
     name: "specs:c-to-verilog:output:1.0.0",
@@ -70,4 +89,4 @@ writeFileSync("out.core", stringify({
     }
 }, { nullStr: "" }));
 
-console.log("Done");
+console.log("Done.");
