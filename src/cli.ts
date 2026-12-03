@@ -30,6 +30,7 @@ const injected = join(root, "dist", "main.js");
 const inputFile = join(configuration.files_root, configuration.parameters.src);
 
 console.log("Running Clava...");
+// Clava will write the resulting C file to the current working directory
 const clavaResult = spawnSync(clava, ["classic", injected, "-p", inputFile], {
     stdio: "inherit"
 });
@@ -53,7 +54,7 @@ if (bambuPath === undefined) {
 }
 
 const bambuResult = spawnSync(bambuPath, [
-        basename(inputFile),
+        basename(inputFile), // Clava has placed the file in the cwd
         `--top-fname=${"icrc1"}`,
         `--clock-period=${25}`,
         `--clock-name=${"clk"}`,
