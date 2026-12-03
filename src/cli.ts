@@ -19,6 +19,7 @@ if (yamlFiles.length != 1) {
 }
 const configuration = parse(readFileSync(yamlFiles[0], "utf-8"));
 
+
 // Clava does not provide an API that can be called. Instead, we have to run the
 // clava command with a JS file to be executed by Clava itself (main.ts). The
 // following lines find the paths to the required components.
@@ -29,7 +30,7 @@ const injected = join(root, "dist", "main.js");
 const inputFile = join(configuration.files_root, configuration.parameters.src);
 
 console.log("Running Clava...");
-const clavaResult = spawnSync("npx", [clava, "classic", injected, "-p", inputFile], {
+const clavaResult = spawnSync(clava, ["classic", injected, "-p", inputFile], {
     stdio: "inherit"
 });
 
