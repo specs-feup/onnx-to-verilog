@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { fileURLToPath } from "node:url";
-import { readFileSync, writeFileSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join, basename, dirname, resolve } from "node:path";
 import { parse, stringify } from "yaml";
 import { spawnSync } from "node:child_process";
@@ -19,13 +19,13 @@ const inputFile = join(configuration.files_root, configuration.parameters.src);
 console.log("Running Clava...");
 
 const clavaResult = spawnSync("npx", [clava, "classic", join(root, "dist", "main.js"), "-p", inputFile], {
-  stdio: "inherit"
+    stdio: "inherit"
 });
 
 if (clavaResult.error) throw clavaResult.error;
 if (clavaResult.status !== 0) {
-  console.warn("An error occured while running Clava");
-  exit(1);
+    console.warn("An error occured while running Clava");
+    exit(1);
 }
 
 console.log("Running Bambu...");
@@ -49,17 +49,25 @@ const bambuResult = spawnSync(bambuPath, [
 
 if (bambuResult.error) throw bambuResult.error;
 if (bambuResult.status !== 0) {
-  console.warn("An error occured while running Bambu");
-  exit(1);
+    console.warn("An error occured while running Bambu");
+    exit(1);
 }
 
 console.log("Writing core...");
 
 writeFileSync("out.core", stringify({
-  "CAPI=2": null,
-  name: "me:demo:append-add_line:0.1.0",
-  filesets: {out: {files: ["icrc1.v", "panda_libtech.v"]}},
-  targets: {default: {filesets: ["out"]}}
+    "CAPI=2": null,
+    name: "specs:c-to-verilog:output:1.0.0",
+    filesets: {
+      out: {
+          files: ["icrc1.v", "panda_libtech.v"]
+      }
+    },
+    targets: {
+        default: {
+            filesets: ["out"]
+        }
+    }
 }, { nullStr: "" }));
 
 console.log("Done");
