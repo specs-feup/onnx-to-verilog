@@ -2,12 +2,13 @@
 
 import { fileURLToPath } from "node:url";
 import { readFileSync, writeFileSync } from "node:fs";
-import { join, basename, dirname, resolve } from "node:path";
+import { join, dirname, resolve } from "node:path";
 import { parse, stringify } from "yaml";
 import { spawnSync } from "node:child_process";
 import { exit } from "node:process";
 
 import { argumentList } from "./utils.js";
+import { transformModel, Recipes } from "@specs-feup/onnx-flow";
 
 
 // The argument list must contain one and only one Yaml file which configures
@@ -30,9 +31,41 @@ const clava = join(root, "node_modules", ".bin", "clava");
 const injected = join(root, "dist", "main.js");
 const inputFile = join(configuration.files_root, configuration.parameters.src);
 
+
+// In the first phase, we optimize the ONNX file
+const outputFile = "model.onnx";
+
+try {
+    await transformModel(inputFile, outputFile, [
+    new Recipes.canonicalization.Softmax()
+]);
+} catch (error) {
+    console.error("ONNX Transformation error:", error);
+}
+
+// We now build a C model from the the ONNX file
+
+const onnx2cPath = process.env.ONNX2C_PATH;
+if (onnx2cPath === undefined) {
+    console.error("please install onnx2c and set the ONNX2C_PATH environment variable");
+    exit(1);
+}
+
+const onnx2cResult = spawnSync(onnx2cPath, [outputFile], {
+    encoding: "utf8"
+});
+
+if (onnx2cResult.error) throw onnx2cResult.error;
+if (onnx2cResult.status !== 0) {
+    console.error("An error occured while running Bambu");
+    exit(1);
+}
+
+writeFileSync("model.c", onnx2cResult.stdout);
+
 console.log("Running Clava...");
 // Clava will write the resulting C file to the current working directory
-const clavaResult = spawnSync(clava, ["classic", injected, "-p", inputFile], {
+const clavaResult = spawnSync(clava, ["classic", injected, "-p", "model.c"], {
     stdio: "inherit"
 });
 
@@ -48,14 +81,14 @@ if (clavaResult.status !== 0) {
 
 console.log("Running Bambu...");
 
-const bambuPath = process.env.BAMBU_PATH!;
+const bambuPath = process.env.BAMBU_PATH;
 if (bambuPath === undefined) {
     console.error("please install Bambu and set the BAMBU_PATH environment variable");
     exit(1);
 }
 
 const bambuResult = spawnSync(bambuPath, [
-        basename(inputFile), // Clava has placed the file in the cwd
+        "model.c", // Clava has placed the file in the cwd
         ...argumentList(configuration.parameters.bambu_arguments ?? [])
     ], {
     stdio: "inherit"
@@ -67,7 +100,6 @@ if (bambuResult.status !== 0) {
     exit(1);
 }
 
-
 // Finally, we have to produce a core file which specifies which Bambu output
 // files to include in the final design. This Yaml file follows the standard
 // format for FuseSoC cores.
@@ -77,9 +109,9 @@ writeFileSync("out.core", stringify({
     "CAPI=2": null,
     name: "specs:c-to-verilog:output:1.0.0",
     filesets: {
-      out: {
-          files: [`${configuration.parameters.bambu_arguments["--top-fname"]}.v`, "panda_libtech.v"]
-      }
+        out: {
+              files: ["entry.v", "panda_libtech.v"]
+        }
     },
     targets: {
         default: {

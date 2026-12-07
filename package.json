@@ -29,10 +29,11 @@
         "test:watch": "npm run test -- --watch"
     },
     "bin": {
-        "c-to-verilog": "dist/cli.js"
+        "onnx-to-verilog": "dist/cli.js"
     },
     "dependencies": {
         "@specs-feup/clava": "~3.5.0",
+        "@specs-feup/onnx-flow": "^1.2.0",
         "yaml": "^2.9.1"
     },
     "devDependencies": {
