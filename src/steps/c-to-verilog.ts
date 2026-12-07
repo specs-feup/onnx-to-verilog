@@ -1,11 +1,10 @@
 import { fileURLToPath } from "node:url";
 import { join, dirname, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { exit } from "node:process";
 
-import { argumentList } from "../utils/utils.js";
+import { Error, argumentList } from "../utils/utils.js";
 
-export default function cToVerilog(inputPath: string, configuration: any) {
+export default function cToVerilog(inputPath: string, configuration: any): null | Error {
     // The third pass transformes the C code in-place. Clava does not provide an API
     // that can be called. Instead, we have to run the clava command with a JS file
     // to be executed by Clava itself (main.ts). The following lines find the paths
@@ -22,10 +21,7 @@ export default function cToVerilog(inputPath: string, configuration: any) {
     });
 
     if (clavaResult.error) throw clavaResult.error;
-    if (clavaResult.status !== 0) {
-        console.error("An error occured while running Clava");
-        exit(1);
-    }
+    if (clavaResult.status !== 0) return "An error occured while running Clava";
 
 
     // The environment variable BAMBU_PATH must be set and pointing to the Bambu
@@ -34,10 +30,7 @@ export default function cToVerilog(inputPath: string, configuration: any) {
     console.log("Running Bambu...");
 
     const bambuPath = process.env.BAMBU_PATH;
-    if (bambuPath === undefined) {
-        console.error("please install Bambu and set the BAMBU_PATH environment variable");
-        exit(1);
-    }
+    if (bambuPath === undefined) return "please install Bambu and set the BAMBU_PATH environment variable";
 
     const bambuResult = spawnSync(bambuPath, [
             inputPath,
@@ -48,8 +41,7 @@ export default function cToVerilog(inputPath: string, configuration: any) {
     });
 
     if (bambuResult.error) throw bambuResult.error;
-    if (bambuResult.status !== 0) {
-        console.error("An error occured while running Bambu");
-        exit(1);
-    }
+    if (bambuResult.status !== 0) return "An error occured while running Bambu";
+
+    return null;
 }

@@ -1,8 +1,6 @@
 #!/usr/bin/env node
 
-import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { stringify } from "yaml";
 import { exit } from "node:process";
 
 import { readConfiguration, writeCore } from "./utils/utils.js";
@@ -11,8 +9,8 @@ import cToVerilog from "./steps/c-to-verilog.js";
 
 
 const configuration = readConfiguration();
-if (configuration == null) {
-    console.error("Please provide one Yaml file as argument");
+if (typeof configuration === "string") {
+    console.error(configuration);
     exit(1);
 }
 
@@ -20,7 +18,16 @@ if (configuration == null) {
 const inputModel = join(configuration.files_root, configuration.parameters.src);
 const cModel = "model.c";
 
-await onnxToC(inputModel, cModel, configuration);
-cToVerilog(cModel, configuration);
+let error = await onnxToC(inputModel, cModel, configuration);
+if (error) {
+    console.error(error);
+    exit(1);
+}
+
+error = cToVerilog(cModel, configuration);
+if (error) {
+    console.error(error);
+    exit(1);
+}
 
 writeCore();

@@ -2,13 +2,15 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 import { parse, stringify } from "yaml";
 
-function readConfiguration() {
+type Error = string;
+
+function readConfiguration(): any | Error {
     // The argument list must contain one and only one Yaml file which configures
     // the behavior of the program. This file follows the format specified by
     // FuseSoC for generators.
 
     const yamlFiles = process.argv.filter(path => path.endsWith(".yml"));
-    if (yamlFiles.length != 1) return null;
+    if (yamlFiles.length != 1) return "Please provide one Yaml file as argument";
 
     return parse(readFileSync(yamlFiles[0], "utf-8"));
 }
@@ -46,4 +48,4 @@ function argumentList(args: { [key: string]: string | number | null }): string[]
     return Object.entries(args).map(([name, value]) => argumentString(name, value));
 }
 
-export { readConfiguration, writeCore, argumentList };
+export { Error, readConfiguration, writeCore, argumentList };
