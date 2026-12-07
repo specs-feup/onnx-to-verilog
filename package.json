@@ -8,7 +8,7 @@
         "build": "tsc"
     },
     "bin": {
-        "onnx-to-verilog": "dist/cli.js"
+        "onnx-to-verilog": "dist/main.js"
     },
     "dependencies": {
         "@specs-feup/clava": "~3.5.0",
