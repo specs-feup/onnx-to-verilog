@@ -21,29 +21,25 @@ if (yamlFiles.length != 1) {
     exit(1);
 }
 const configuration = parse(readFileSync(yamlFiles[0], "utf-8"));
-
-// Clava does not provide an API that can be called. Instead, we have to run the
-// clava command with a JS file to be executed by Clava itself (main.ts). The
-// following lines find the paths to the required components.
-
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const clava = join(root, "node_modules", ".bin", "clava");
-const injected = join(root, "dist", "main.js");
-const inputFile = join(configuration.files_root, configuration.parameters.src);
+const inputModel = join(configuration.files_root, configuration.parameters.src);
+const transformedModel = "model.onnx";
+const cModel = "model.c";
 
 
-// In the first phase, we optimize the ONNX file
-const outputFile = "model.onnx";
+// The first pass transforms the ONNX file with ONNX-flow
 
 try {
-    await transformModel(inputFile, outputFile, [
+    await transformModel(inputModel, transformedModel, [
     new Recipes.canonicalization.Softmax()
 ]);
 } catch (error) {
     console.error("ONNX Transformation error:", error);
 }
 
-// We now build a C model from the the ONNX file
+
+// The second pass compiles the ONNX file into a C file, using ONNX2C. The
+// environment variable BAMBU_PATH must be set and pointing to the Bambu
+// executable to use.
 
 const onnx2cPath = process.env.ONNX2C_PATH;
 if (onnx2cPath === undefined) {
@@ -51,9 +47,7 @@ if (onnx2cPath === undefined) {
     exit(1);
 }
 
-const onnx2cResult = spawnSync(onnx2cPath, [outputFile], {
-    encoding: "utf8"
-});
+const onnx2cResult = spawnSync(onnx2cPath, [transformedModel]);
 
 if (onnx2cResult.error) throw onnx2cResult.error;
 if (onnx2cResult.status !== 0) {
@@ -63,9 +57,19 @@ if (onnx2cResult.status !== 0) {
 
 writeFileSync("model.c", onnx2cResult.stdout);
 
+
+// The third pass transformes the C code in-place. Clava does not provide an API
+// that can be called. Instead, we have to run the clava command with a JS file
+// to be executed by Clava itself (main.ts). The following lines find the paths
+// to the required components.
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const clava = join(root, "node_modules", ".bin", "clava");
+const injected = join(root, "dist", "main.js");
+
 console.log("Running Clava...");
 // Clava will write the resulting C file to the current working directory
-const clavaResult = spawnSync(clava, ["classic", injected, "-p", "model.c"], {
+const clavaResult = spawnSync(clava, ["classic", injected, "-p", cModel], {
     stdio: "inherit"
 });
 
@@ -88,7 +92,7 @@ if (bambuPath === undefined) {
 }
 
 const bambuResult = spawnSync(bambuPath, [
-        "model.c", // Clava has placed the file in the cwd
+        cModel,
         ...argumentList(configuration.parameters.bambu_arguments ?? [])
     ], {
     stdio: "inherit"
