@@ -30,4 +30,4 @@ if (error) {
     exit(1);
 }
 
-writeCore();
+writeCore(outputPath);

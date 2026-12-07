@@ -15,7 +15,7 @@ function readConfiguration(): any | Error {
     return parse(readFileSync(yamlFiles[0], "utf-8"));
 }
 
-function writeCore() {
+function writeCore(outputPath: string) {
     // Finally, we have to produce a core file which specifies which Bambu output
     // files to include in the final design. This Yaml file follows the standard
     // format for FuseSoC cores.
@@ -26,7 +26,7 @@ function writeCore() {
         name: "specs:onnx-to-verilog:output:1.0.0",
         filesets: {
             out: {
-                  files: ["entry.v", "panda_libtech.v"]
+                  files: [outputPath]
             }
         },
         targets: {
