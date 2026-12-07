@@ -34,7 +34,6 @@ files_root: /home/bogosorter/code/fusesoc/specs/onnx-to-verilog
 parameters:
   src: model.onnx
   bambu_arguments:
-    --top-fname: entry
     --clock-period: 25
     --clock-name: clk
     --disable-reg-init-value:

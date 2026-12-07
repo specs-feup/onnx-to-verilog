@@ -1,10 +1,11 @@
 import { fileURLToPath } from "node:url";
 import { join, dirname, resolve } from "node:path";
+import { copyFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 import { Error, argumentList } from "../utils/utils.js";
 
-export default function cToVerilog(inputPath: string, configuration: any): null | Error {
+export default function cToVerilog(inputPath: string, outputPath: string, configuration: any): null | Error {
     // The third pass transformes the C code in-place. Clava does not provide an API
     // that can be called. Instead, we have to run the clava command with a JS file
     // to be executed by Clava itself (main.ts). The following lines find the paths
@@ -34,7 +35,9 @@ export default function cToVerilog(inputPath: string, configuration: any): null 
 
     const bambuResult = spawnSync(bambuPath, [
             inputPath,
-            '-lm',
+            "--top-fname=entry",
+            "--generate-components=mix",
+            "-lm",
             ...argumentList(configuration.parameters.bambu_arguments ?? [])
         ], {
         stdio: "inherit"
@@ -42,6 +45,9 @@ export default function cToVerilog(inputPath: string, configuration: any): null 
 
     if (bambuResult.error) throw bambuResult.error;
     if (bambuResult.status !== 0) return "An error occured while running Bambu";
+
+    // Bambu always stores the output file in `entry.v`
+    copyFileSync("entry.v", outputPath);
 
     return null;
 }

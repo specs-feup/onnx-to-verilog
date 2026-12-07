@@ -14,17 +14,17 @@ if (typeof configuration === "string") {
     exit(1);
 }
 
+const inputPath = join(configuration.files_root, configuration.parameters.src);
+const cPath = "model.c";
+const outputPath = "model.v";
 
-const inputModel = join(configuration.files_root, configuration.parameters.src);
-const cModel = "model.c";
-
-let error = await onnxToC(inputModel, cModel, configuration);
+let error = await onnxToC(inputPath, cPath, configuration);
 if (error) {
     console.error(error);
     exit(1);
 }
 
-error = cToVerilog(cModel, configuration);
+error = cToVerilog(cPath, outputPath, configuration);
 if (error) {
     console.error(error);
     exit(1);
