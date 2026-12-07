@@ -2,7 +2,7 @@
     "name": "onnx-to-verilog",
     "version": "1.0.0",
     "author": "bogosorter",
-    "description": "An ONNX to Verilog flow built with ONNX-Flow, ONNX2C, Clava and Bambu.",
+    "description": "An ONNX to Verilog flow built with onnx-flow, onnx2c, Clava and Bambu.",
     "type": "module",
     "scripts": {
         "build": "tsc"

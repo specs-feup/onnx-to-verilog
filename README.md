@@ -1,38 +1,81 @@
-# clava-project-template
+# onnx-to-verilog
 
-A template for developing projects for Clava in Typescript
+A FuseSoC [generator](https://fusesoc.readthedocs.io/en/stable/user/build_system/generators.html) that compiles ONNX into Verilog using [onnx-flow](https://github.com/specs-feup/onnx-flow), [onnx2c](https://github.com/kraiskil/onnx2c), [Clava](https://github.com/specs-feup/clavabambu) and [Bambu](https://github.com/ferrandi/PandA-bambu). Generators are a mechanism built into FuseSoC that allow the generation of core files during the setup phase.
 
-## Installing dev environment
+## Installation
 
-Execute the following commands to download all the required code:
+To install _onnx-to-verilog_, you'll have to both install the dependencies and the package itself. For the dependencies:
 
-```bash
-npm install
+- Please clone the [onnx2c repository](https://github.com/kraiskil/onnx2c) and follow the building instructions available on the repository. Once you have an executable binary, add its path to an environment variable `ONNX2C_PATH`. For instance, in a Linux system, and if the path is `/path/to/onnx2c`, you might add `export ONNX2C_PATH="/path/to/onnx2c"` to your `~/.bashrc` file.
+- Please download the latest `.AppImage` release file from the [Bambu release page](https://release.bambuhls.eu/). As with _onnx2c_, create an environment variable `BAMBU_PATH` that points to it.
+
+After these steps, you may clone this repository, install npm dependencies, build and finally link the code for global usage:
+
+```
+$ https://github.com/specs-feup/onnx-to-verilog
+$ cd onnx-to-verilog
+$ npm install
+$ npm run build
+$ npm link
 ```
 
-## Compiling and executing Clava-based project
+The program should now be available under the command `onnx-to-verilog`, which completes the installation process. For information on the usage, see the next section.
 
-First you need to compile the TypeScript files to JavaScript:
+## Usage
 
-```bash
-npm run build
+This program is built according to the FuseSoC specification for generators. It is therefore easy to use it inside FuseSoC, but it may also be used as a standalone application.
+
+### Standalone
+
+_onnx-to-verilog_ should be run with an argument that points to a YAML configuration file. This file is explained in detail in the [FuseSoC documentation](https://fusesoc.readthedocs.io/en/stable/user/build_system/generators.html), but, for our purposes, it should contain a `file_root` key pointing to the path where source files are to be found, and a dictionary of parameters which must include a value `src` for the ONNX file to be converted. Additionally, command line arguments for Bambu may be provided. Here is a simple example:
+
+```yaml
+files_root: /home/bogosorter/code/fusesoc/specs/onnx-to-verilog
+parameters:
+  src: model.onnx
+  bambu_arguments:
+    --top-fname: entry
+    --clock-period: 25
+    --clock-name: clk
+    --disable-reg-init-value:
+    -v4:
 ```
 
-Then you can execute your project by running the following on your terminal
+The various passes will output files to the current working directory. In particular, the files `entry.v` and `panda_libtech.v` contain the Verilog output of the model.
 
-```bash
-npm run run
+### FuseSoC
+
+FuseSoC will simplify some of the details of the process. In your `.core` file, start by declaring the generator:
+
+```
+generators:
+  onnx-to-verilog-generator:
+    interpreter: onnx-to-verilog
+    command: ""
+    cache_type: input
+    file_input_parameters: src
 ```
 
-By default it will run the script `main.ts`. Take a look inside the `scripts` field in the `package.json` file for more information.
+Next, you declare an instance of this generator with its own parameters:
 
-You can also run tests, get test coverage information and generate documentation for your project.
-
-## Debugging
-
-You can get debugging information using a `DEBUG` environment variable.
-This variable is used by the [debug](https://www.npmjs.com/package/debug) module to determine what to expose.
-
-```bash
-DEBUG="*" npm run run
 ```
+generate:
+  onnx-to-verilog:
+    generator: onnx-to-verilog-generator
+    parameters:
+        src: model.onnx
+        bambu_arguments:
+            --top-fname: entry
+            --clock-period: 25
+            --clock-name: clk
+            --disable-reg-init-value:
+            -v4:
+```
+
+Finally, in the `generate` parameter of your target, indicate that you want to use the generator instance:
+
+```
+generate: [onnx-to-verilog]
+```
+
+A complete usage example with FuseSoC might be found in [TBD]().

@@ -20,6 +20,7 @@ if (yamlFiles.length != 1) {
     console.error("Please provide one Yaml file as argument");
     exit(1);
 }
+console.log(readFileSync(yamlFiles[0], "utf-8"));
 const configuration = parse(readFileSync(yamlFiles[0], "utf-8"));
 const inputModel = join(configuration.files_root, configuration.parameters.src);
 const transformedModel = "model.onnx";
@@ -93,6 +94,7 @@ if (bambuPath === undefined) {
 
 const bambuResult = spawnSync(bambuPath, [
         cModel,
+        '-lm',
         ...argumentList(configuration.parameters.bambu_arguments ?? [])
     ], {
     stdio: "inherit"
@@ -111,7 +113,7 @@ if (bambuResult.status !== 0) {
 console.log("Writing core...");
 writeFileSync("out.core", stringify({
     "CAPI=2": null,
-    name: "specs:c-to-verilog:output:1.0.0",
+    name: "specs:onnx-to-verilog:output:1.0.0",
     filesets: {
         out: {
               files: ["entry.v", "panda_libtech.v"]
