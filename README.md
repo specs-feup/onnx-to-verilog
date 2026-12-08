@@ -32,7 +32,9 @@ _onnx-to-verilog_ should be run with an argument that points to a YAML configura
 ```yaml
 files_root: /home/bogosorter/code/fusesoc/specs/onnx-to-verilog
 parameters:
-  src: model.onnx
+  input: model.onnx
+  output: model.v
+  steps: [onnx-to-c, c-to-verilog]
   bambu_arguments:
     --clock-period: 25
     --clock-name: clk
@@ -52,7 +54,7 @@ generators:
     interpreter: onnx-to-verilog
     command: ""
     cache_type: input
-    file_input_parameters: src
+    file_input_parameters: input
 ```
 
 Next, you declare an instance of this generator with its own parameters:
@@ -62,9 +64,10 @@ generate:
   onnx-to-verilog:
     generator: onnx-to-verilog-generator
     parameters:
-        src: model.onnx
+        input: model.onnx
+        output: model.v
+        steps: [onnx-to-c, c-to-verilog]
         bambu_arguments:
-            --top-fname: entry
             --clock-period: 25
             --clock-name: clk
             --disable-reg-init-value:
