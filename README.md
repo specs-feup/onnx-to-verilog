@@ -9,14 +9,10 @@ To install _onnx-to-verilog_, you'll have to both install the dependencies and t
 - Please clone the [onnx2c repository](https://github.com/kraiskil/onnx2c) and follow the building instructions available on the repository. Once you have an executable binary, add its path to an environment variable `ONNX2C_PATH`. For instance, in a Linux system, and if the path is `/path/to/onnx2c`, you might add `export ONNX2C_PATH="/path/to/onnx2c"` to your `~/.bashrc` file.
 - Please download the latest `.AppImage` release file from the [Bambu release page](https://release.bambuhls.eu/). As with _onnx2c_, create an environment variable `BAMBU_PATH` that points to it.
 
-After these steps, you may clone this repository, install npm dependencies, build and finally link the code for global usage:
+All that's left to do now is to install the `onnx-to-verilog` package:
 
 ```
-$ https://github.com/specs-feup/onnx-to-verilog
-$ cd onnx-to-verilog
-$ npm install
-$ npm run build
-$ npm link
+npm install -g @bogosorter/onnx-to-verilog
 ```
 
 The program should now be available under the command `onnx-to-verilog`, which completes the installation process. For information on the usage, see the next section.
