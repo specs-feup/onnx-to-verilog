@@ -23,7 +23,7 @@ This program is built according to the FuseSoC specification for generators. It 
 
 ### Standalone
 
-_onnx-to-verilog_ should be run with an argument that points to a YAML configuration file. This file is explained in detail in the [FuseSoC documentation](https://fusesoc.readthedocs.io/en/stable/user/build_system/generators.html), but, for our purposes, it should contain a `file_root` key pointing to the path where source files are to be found, and a dictionary of parameters which must include a value `src` for the ONNX file to be converted. Additionally, command line arguments for Bambu may be provided. Here is a simple example:
+_onnx-to-verilog_ should be run with an argument that points to a YAML configuration file. This file is explained in detail in the [FuseSoC documentation](https://fusesoc.readthedocs.io/en/stable/user/build_system/generators.html), but, for our purposes, it should contain a `file_root` key pointing to the path where source files are to be found, and a dictionary of parameters which must include a value `input` for the ONNX file to be converted, a value `output` for the target file and a list of `steps` to execute. Currently, the supported steps are `onnx-to-c` and `c-to-verilog`. Additionally, command line arguments for Bambu may be provided. Here is a simple example:
 
 ```yaml
 files_root: /home/bogosorter/code/fusesoc/specs/onnx-to-verilog
@@ -76,4 +76,4 @@ Finally, in the `generate` parameter of your target, indicate that you want to u
 generate: [onnx-to-verilog]
 ```
 
-A complete usage example with FuseSoC might be found in [TBD]().
+A [complete usage example with FuseSoC](https://github.com/specs-feup/onnx-to-verilog-example) is also available.
