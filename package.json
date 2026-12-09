@@ -8,13 +8,15 @@
         "build": "tsc",
         "prepublishOnly": "npm run build"
     },
-    "files": ["dist"],
+    "files": [
+        "dist"
+    ],
     "license": "MIT",
     "bin": {
         "onnx-to-verilog": "dist/main.js"
     },
     "dependencies": {
-        "@specs-feup/clava": "~3.5.0",
+        "@specs-feup/clava": "^3.5.3",
         "@specs-feup/onnx-flow": "^1.2.0",
         "yaml": "^2.9.1"
     },
@@ -25,5 +27,7 @@
         "java": false,
         "protobufjs": false
     },
-    "engines": { "node": ">=20" }
+    "engines": {
+        "node": ">=20"
+    }
 }
