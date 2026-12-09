@@ -1,5 +1,5 @@
 {
-    "name": "@bogosorter/onnx-to-verilog",
+    "name": "@specs-feup/onnx-to-verilog",
     "version": "1.0.0",
     "author": "bogosorter",
     "description": "An ONNX to Verilog flow built with onnx-flow, onnx2c, Clava and Bambu.",

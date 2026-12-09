@@ -12,7 +12,7 @@ To install _onnx-to-verilog_, you'll have to both install the dependencies and t
 All that's left to do now is to install the `onnx-to-verilog` package:
 
 ```
-npm install -g @bogosorter/onnx-to-verilog
+npm install -g @specs-feup/onnx-to-verilog
 ```
 
 The program should now be available under the command `onnx-to-verilog`, which completes the installation process. For information on the usage, see the next section.
