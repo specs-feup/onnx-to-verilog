@@ -2,9 +2,8 @@ import { writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 import { transformModel, Recipes } from "@specs-feup/onnx-flow";
-import { Error } from "../utils/utils.js";
 
-export default async function onnxToC(inputPath: string, outputPath: string, configuration: any):  Promise<null | Error> {
+export default async function onnxToC(inputPath: string, outputPath: string, configuration: any) {
     const transformedModel = "model.onnx";
 
     // The first pass transforms the ONNX file with ONNX-flow
@@ -23,12 +22,12 @@ export default async function onnxToC(inputPath: string, outputPath: string, con
     // executable to use.
 
     const onnx2cPath = process.env.ONNX2C_PATH;
-    if (onnx2cPath === undefined) return "Please install onnx2c and set the ONNX2C_PATH environment variable";
+    if (onnx2cPath === undefined) throw new Error("Please install onnx2c and set the ONNX2C_PATH environment variable");
 
     const onnx2cResult = spawnSync(onnx2cPath, [transformedModel]);
 
     if (onnx2cResult.error) throw onnx2cResult.error;
-    if (onnx2cResult.status !== 0) return "An error occured while running Bambu";
+    if (onnx2cResult.status !== 0) throw new Error("An error occured while running onnx2c");
 
     writeFileSync(outputPath, onnx2cResult.stdout);
 
