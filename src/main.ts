@@ -8,6 +8,6 @@ const configuration = readConfiguration();
 const [inputPath, cPath, outputPath, steps] = validateConfiguration(configuration);
 
 if (steps.includes("onnx-to-c")) await onnxToC(inputPath, cPath, configuration);
-if (steps.includes("c-to-verilog")) cToVerilog(cPath, outputPath, configuration);
+if (steps.includes("c-to-verilog")) await cToVerilog(cPath, outputPath, configuration);
 
 writeCore(outputPath);
