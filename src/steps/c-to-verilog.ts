@@ -38,7 +38,7 @@ export default function cToVerilog(inputPath: string, outputPath: string, config
             "--top-fname=entry",
             "--generate-components=mix",
             "-lm",
-            ...argumentList(configuration.parameters.bambu_arguments ?? [])
+        ...argumentList(configuration.parameters.bambu_arguments ?? {})
         ], {
         stdio: "inherit"
     });
