@@ -46,8 +46,9 @@ export default function cToVerilog(inputPath: string, outputPath: string, config
     if (bambuResult.error) throw bambuResult.error;
     if (bambuResult.status !== 0) return "An error occured while running Bambu";
 
-    // Bambu always stores the output file in `entry.v`
-    copyFileSync("entry.v", outputPath);
+    // Bambu always stores the output file in `{top_fname}.`
+    const top_fname = configuration.parameters.bambu_arguments?.["--top-fname"] ?? "entry";
+    copyFileSync(`${top_fname}.v`, outputPath);
 
     return null;
 }
